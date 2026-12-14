@@ -1,0 +1,9 @@
+{
+  "name": "Мои смены — учёт рабочих часов",
+  "short_name": "Мои смены",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "icons": []
+}

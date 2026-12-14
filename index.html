@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>Мои смены</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1c21;--panel2:#22252c;--text:#f4f5f7;--muted:#9da3af;--line:#30343d;--accent:#b8f36b;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-size:13px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}.monthbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.monthbar button{width:42px;height:42px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:20px}.monthbar h1{font-size:23px;margin:0;text-transform:capitalize}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted);margin-bottom:8px}.big{font-size:28px;font-weight:750;letter-spacing:-.04em}.sub{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:10px;margin:14px 0}.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;flex:1;background:var(--accent);color:#151811}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.section{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 12px}.section h2{font-size:18px;margin:0}.section small{color:var(--muted)}.shift{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.shift:last-child{border:0}.shift strong{display:block;font-size:15px}.shift small{display:block;color:var(--muted);margin-top:4px}.money{font-weight:700;text-align:right}.empty{color:var(--muted);padding:22px 4px;text-align:center}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#111318;color:var(--text);font:inherit}dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);width:min(92vw,480px);padding:20px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 16px}.dialog-actions{display:flex;gap:10px;margin-top:16px}.danger{color:var(--red);background:transparent;border:0;padding:8px}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}
+@media(min-width:600px){main{padding-top:32px}.big{font-size:34px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><div class="brand">WORK HOURS</div><div style="font-size:22px;font-weight:750;margin-top:4px">Мои смены</div></div><button class="btn secondary" style="flex:0 0 auto;padding:10px 13px" id="settingsBtn">⚙</button></div>
+ <div class="monthbar"><button id="prev">‹</button><h1 id="monthTitle"></h1><button id="next">›</button></div>
+ <div class="grid">
+  <div class="card"><div class="label">ЧАСЫ ЗА МЕСЯЦ</div><div class="big" id="hours">0 ч</div><div class="sub" id="shiftCount">0 смен</div></div>
+  <div class="card"><div class="label">ЗАРАБОТАНО</div><div class="big" id="earnings">€0.00</div><div class="sub" id="rateLabel">€15.00 / час</div></div>
+  <div class="card wide"><div class="label">СРЕДНЯЯ СМЕНА</div><div class="big" id="average">0 ч</div><div class="sub">Только выбранный месяц</div></div>
+ </div>
+ <div class="actions"><button class="btn" id="addBtn">＋ Добавить смену</button><button class="btn secondary" id="todayBtn">Сегодня</button></div>
+ <div class="section"><h2>История смен</h2><small id="periodCaption"></small></div>
+ <div class="card" id="shiftList"></div>
+ <p class="note">Данные сохраняются на этом устройстве. Каждый месяц считается отдельно. Ставку можно изменить в настройках. Сделай резервную копию, если будешь менять или сбрасывать телефон.</p>
+</main>
+<dialog id="shiftDialog">
+ <h2 id="dialogTitle">Новая смена</h2>
+ <form id="shiftForm">
+  <div class="formgrid">
+   <div class="field full"><label for="date">Дата</label><input id="date" type="date" required></div>
+   <div class="field"><label for="start">Начало</label><input id="start" type="time" value="09:00" required></div>
+   <div class="field"><label for="end">Конец</label><input id="end" type="time" value="18:00" required></div>
+   <div class="field"><label for="break">Перерыв, минут</label><input id="break" type="number" min="0" step="1" value="30" required></div>
+   <div class="field"><label for="rate">Ставка €/час</label><input id="rate" type="number" min="0" step="0.01" required></div>
+   <div class="field full"><label for="note">Заметка (необязательно)</label><input id="note" type="text" placeholder="Например, дополнительная смена"></div>
+  </div>
+  <div class="dialog-actions"><button type="button" class="btn secondary" id="cancelBtn">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+  <button type="button" class="danger" id="deleteBtn" style="display:none">Удалить смену</button>
+ </form>
+</dialog>
+<dialog id="settingsDialog">
+ <h2>Настройки</h2>
+ <div class="field"><label for="defaultRate">Ставка по умолчанию, €/час</label><input id="defaultRate" type="number" min="0" step="0.01"></div>
+ <div class="dialog-actions"><button class="btn secondary" id="settingsCancel">Закрыть</button><button class="btn" id="saveSettings">Сохранить</button></div>
+ <p class="note">Новая ставка применяется к новым сменам. У каждой сохранённой смены остаётся своя ставка.</p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+let data=JSON.parse(localStorage.getItem('workhours-v1')||'{"rate":15,"shifts":[]}');
+let shown=new Date(); shown=new Date(shown.getFullYear(),shown.getMonth(),1);
+let editing=null;
+const save=()=>localStorage.setItem('workhours-v1',JSON.stringify(data));
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function duration(s){let [sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<0)mins+=1440;return Math.max(0,mins-Number(s.break||0))/60}
+function money(n){return new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n)}
+function render(){
+ $('monthTitle').textContent=monthNames[shown.getMonth()]+' '+shown.getFullYear();
+ const key=`${shown.getFullYear()}-${pad(shown.getMonth()+1)}`;
+ const shifts=data.shifts.filter(s=>s.date.startsWith(key)).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));
+ const total=shifts.reduce((a,s)=>a+duration(s),0), earned=shifts.reduce((a,s)=>a+duration(s)*Number(s.rate),0);
+ $('hours').textContent=total.toFixed(2).replace(/\.?0+$/,'')+' ч';
+ $('earnings').textContent=money(earned);
+ $('shiftCount').textContent=shifts.length+' '+(shifts.length===1?'смена':shifts.length<5?'смены':'смен');
+ $('rateLabel').textContent='Средняя ставка: '+(total?money(earned/total):money(data.rate))+' / час';
+ $('average').textContent=(shifts.length?(total/shifts.length):0).toFixed(2).replace(/\.?0+$/,'')+' ч';
+ $('periodCaption').textContent=monthNames[shown.getMonth()]+' '+shown.getFullYear();
+ $('shiftList').innerHTML=shifts.length?shifts.map(s=>`<div class="shift"><div><strong>${new Date(s.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'})} · ${s.start}–${s.end}</strong><small>Перерыв ${s.break} мин · ${duration(s).toFixed(2)} ч${s.note?' · '+escapeHtml(s.note):''}</small></div><div><div class="money">${money(duration(s)*Number(s.rate))}</div><small style="color:var(--muted);text-align:right;display:block">${money(Number(s.rate))}/ч</small><button class="danger" data-edit="${s.id}">Изменить</button></div></div>`).join(''):'<div class="empty">В этом месяце пока нет смен.<br>Добавь первую 👇</div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openShift(b.dataset.edit));
+}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openShift(id=null){
+ editing=id; const s=id?data.shifts.find(x=>x.id===id):null;
+ $('dialogTitle').textContent=s?'Изменить смену':'Новая смена';
+ $('date').value=s?.date||dateKey(new Date(shown.getFullYear(),shown.getMonth(),Math.min(new Date().getDate(),new Date(shown.getFullYear(),shown.getMonth()+1,0).getDate())));
+ $('start').value=s?.start||'09:00';$('end').value=s?.end||'18:00';$('break').value=s?.break??30;$('rate').value=s?.rate??data.rate;$('note').value=s?.note||'';
+ $('deleteBtn').style.display=s?'block':'none';$('shiftDialog').showModal();
+}
+$('addBtn').onclick=()=>openShift();$('cancelBtn').onclick=()=>$('shiftDialog').close();
+$('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};
+$('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);render()};
+$('todayBtn').onclick=()=>{shown=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()};
+$('shiftForm').onsubmit=e=>{e.preventDefault();const s={id:editing||String(Date.now()),date:$('date').value,start:$('start').value,end:$('end').value,break:Number($('break').value),rate:Number($('rate').value),note:$('note').value.trim()};if(duration(s)<=0){alert('Проверь время и перерыв: продолжительность смены должна быть больше нуля.');return}if(editing)data.shifts=data.shifts.map(x=>x.id===editing?s:x);else data.shifts.push(s);save();$('shiftDialog').close();shown=new Date(s.date+'T12:00:00');shown.setDate(1);render()};
+$('deleteBtn').onclick=()=>{if(confirm('Удалить эту смену?')){data.shifts=data.shifts.filter(x=>x.id!==editing);save();$('shiftDialog').close();render()}};
+$('settingsBtn').onclick=()=>{$('defaultRate').value=data.rate;$('settingsDialog').showModal()};
+$('settingsCancel').onclick=()=>$('settingsDialog').close();
+$('saveSettings').onclick=()=>{let r=Number($('defaultRate').value);if(r<0||!Number.isFinite(r)){alert('Укажи корректную ставку');return}data.rate=r;save();$('settingsDialog').close();render()};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
